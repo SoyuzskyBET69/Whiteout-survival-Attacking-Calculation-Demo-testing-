@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Whiteout Survival Battle Calculator</title>
+<meta name="claude:search" content="Simple and advanced battle calculator and simulator for the mobile game Whiteout Survival. Enter troops, tiers, the twelve stat bonuses, hero levels, stars, skills and gear, and expert levels and skills for both sides, then get survivors, injured and lightly injured like a battle report. Similar to a damage or battle simulator.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f1e3d5;--card:#faf1e8;--alt:#f3e6da;--bn:#c3a592;--tx:#5a483f;--mu:#8a7566;--bd:#dcc6b4;--rd:#e2453f;--bl:#3f7fe0;--gn:#2e9f27;--in:#fffaf4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1713;--card:#2a221c;--alt:#31281f;--bn:#6b5545;--tx:#efe3d8;--mu:#b9a493;--bd:#4a3b30;--rd:#ff6b62;--bl:#6aa4ff;--gn:#5fd35a;--in:#1f1813}}
+:root[data-theme="dark"]{--bg:#1d1713;--card:#2a221c;--alt:#31281f;--bn:#6b5545;--tx:#efe3d8;--mu:#b9a493;--bd:#4a3b30;--rd:#ff6b62;--bl:#6aa4ff;--gn:#5fd35a;--in:#1f1813}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0 auto;background:var(--bg);color:var(--tx);font:14px/1.4 "Trebuchet MS",system-ui,-apple-system,sans-serif;padding:10px;max-width:640px}
+h1{font-size:20px;margin:4px 2px 8px;font-weight:800}
+.vs{display:grid;grid-template-columns:1fr 1fr;border-radius:14px;overflow:hidden;margin-bottom:10px}
+.vs input{background:transparent;border:0;color:#fff;font-weight:800;font-size:17px;text-align:center;padding:14px 4px;width:100%}
+.vs input:first-child{background:linear-gradient(100deg,#e2453f,#d2605a)}.vs input:last-child{background:linear-gradient(100deg,#5a8fe0,#3f7fe0)}
+.sec{background:var(--card);border:1px solid var(--bd);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.sec>h2{margin:0;padding:8px;background:var(--bn);color:#fff;font-size:17px;font-weight:800;text-align:center;text-shadow:0 1px 0 rgba(0,0,0,.45),0 0 3px rgba(0,0,0,.3)}
+.mr{display:grid;grid-template-columns:1fr 96px 1fr;gap:6px;align-items:center;padding:4px 8px}.mr:nth-child(even){background:var(--alt)}
+.mr>b{text-align:center;font-size:12px;color:var(--mu);font-weight:700;line-height:1.15}
+input,select{width:100%;min-width:0;padding:6px 3px;border:1px solid var(--bd);border-radius:8px;background:var(--in);color:var(--tx);font:inherit;font-size:14px;text-align:center}
+input[type=number]{-moz-appearance:textfield}
+.L input,.L select{border-color:color-mix(in srgb,var(--rd) 35%,var(--bd))}.R input,.R select{border-color:color-mix(in srgb,var(--bl) 35%,var(--bd))}
+input.up{color:var(--gn);font-weight:800}input.dn{color:var(--rd);font-weight:800}
+.cnt{display:block;font-size:11px;color:var(--mu);text-align:center}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;border-bottom:1px solid var(--bd)}.pair:last-child{border:0}
+.hc{border-radius:10px;padding:6px;background:var(--alt);min-width:0}.hc.L{border-left:4px solid var(--rd)}.hc.R{border-right:4px solid var(--bl)}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:4px}.f.e{grid-template-columns:repeat(5,1fr)}
+.f label{font-size:10px;color:var(--mu);min-width:0}.f label.w{grid-column:1/-1}
+summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--mu);padding:3px 0}
+button{width:100%;padding:14px;border:0;border-radius:12px;background:var(--bl);color:#fff;font:inherit;font-size:17px;font-weight:800;margin-bottom:10px;text-shadow:0 1px 0 rgba(0,0,0,.3)}
+button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--bl);outline-offset:1px}
+.vb{padding:14px;text-align:center;color:#fff;font-size:26px;font-weight:900;letter-spacing:.5px;text-shadow:0 2px 0 rgba(0,0,0,.35);background:linear-gradient(100deg,#e2453f 40%,#3f7fe0 60%)}
+.res .mr>*{text-align:center;font-weight:700}.res .mr>b{font-size:13px;color:var(--tx)}.res .red{color:var(--rd)}
+.res .mr{grid-template-columns:1fr 120px 1fr;padding:7px 8px}
+.pad{padding:8px 10px;font-size:12.5px;color:var(--mu)}.pad p{margin:5px 0}
+.tune{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px 10px}.tune label{font-size:11px;color:var(--mu)}
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}.tg button{margin:0;padding:10px;font-size:15px;background:var(--bn)}.tg button.on{background:var(--bl)}
+.sk{background:var(--card);border-radius:8px;padding:4px;margin-top:4px;font-size:12px}.sk label{display:block;font-size:10px;color:var(--mu)}.sk>label:first-child{color:var(--tx);font-weight:700;font-size:11px}input[type=checkbox]{width:auto}[hidden]{display:none!important}
+table.bs{width:100%;border-collapse:collapse;font-size:12px}table.bs th{color:var(--mu);font-weight:600;font-size:10px}table.bs td{padding:2px}table.bs td:first-child{white-space:nowrap}
+</style></head><body>
+<h1>❄️ Battle Calculator</h1>
+<div class="vs"><input id="nL" value="You" aria-label="Your name"><input id="nR" value="Enemy" aria-label="Enemy name"></div>
+<div class="tg"><button id="mS">Simple</button><button id="mA">Advanced</button></div>
+<div id="simple"></div>
+<div id="app"></div>
+<button id="go">Simulate battle</button>
+<div class="sec res" id="out" hidden></div>
+<div class="sec"><h2>Tuning</h2>
+<div class="pad">The game’s real formula isn’t public, so these are adjustable guesses. Use the “real report” boxes to check the model against a battle you already fought, then nudge the numbers.</div>
+<div class="tune" id="tune"></div>
+<div class="pad"><b>Real report (optional)</b></div><div class="tune" id="real"></div></div>
+<div class="sec"><h2>How it works</h2><div class="pad">
+<p><b>Simple mode:</b> no stat bonuses. Pick troop count, ratio and tier per type, then hero skills (Expedition effects). Advanced mode uses the full stat screen.</p>
+<p><b>Total power:</b> shown in both modes and as a row in the battle report: troops × tier stats, with bonuses and hero/expert effects. An estimate, not the game’s own number.</p>
+<p><b>Troops:</b> total troops × each type’s share. Tier sets base attack, defense, lethality and health per troop (editable under Base stats).</p>
+<p><b>Stat bonuses:</b> enter the 12 numbers from the game’s Stat Bonuses screen. They already include most hero and expert gear, so the extras below are kept small.</p>
+<p><b>Heroes &amp; skills (Advanced):</b> pick the same heroes as in Basic mode to add their Expedition skill effects on top of the stat bonuses. Choose “none” for any hero whose skills are already in your stat screen. Turned off by the checkbox below.</p>
+<p><b>Heroes and experts:</b> each point of level, star, skill, weapon, gear or expert skill adds a small damage bonus (weights in Tuning). A hero’s bonus applies to the troop type chosen for it; experts apply to all troops. Turn this off to use stat bonuses only.</p>
+<p><b>Combat:</b> damage = [max(attack − defense, 0) + lethality] × counter (+10%: Infantry→Lancer→Marksman→Infantry). Troops hit the front-most living type; Lancers send 20% at Marksmen.</p>
+<p><b>Casualties:</b> every troop killed becomes injured (35%) or lightly injured (65%), matching real reports.</p></div></div>
+<div class="sec"><h2>Hero Expedition Skills</h2><div class="pad">Expedition (battle) skills of every hero, as listed at max level (5). Skills picked in the calculator load their numbers from this list. “Modeled” shows what the calculator uses; “not modeled” skills are economy, class-specific, stacking or conditional. Some third skills were only partly readable in the source and are marked unverified: check them in game.</div><div style="padding:0 10px 8px"><input id="hq" placeholder="Search hero…" aria-label="Search hero"></div><div id="hl"></div></div>
+<script>
+const r=s=>s.split(',').map(Number),q=s=>Array.from({length:11},(_,i)=>i+s);
+const B=[{a:r('1,2,3,4,5,6,7,8,9,10,12'),d:r('4,5,6,7,8,9,10,11,12,13,15'),l:r('1,2,3,4,5,6,7,8,9,10,12'),h:r('6,7,8,9,10,11,12,13,14,15,17')},
+{a:r('4,5,6,7,8,9,10,11,12,13,15'),d:r('2,3,4,5,6,7,8,9,10,11,13'),l:r('5,6,7,8,9,10,11,12,13,14,16'),h:r('2,3,4,5,6,7,8,9,10,11,13')},
+{a:r('5,6,7,8,9,10,11,12,13,14,16'),d:r('1,2,3,4,5,6,7,8,9,10,12'),l:r('5,7,8,9,10,11,12,13,14,15,17'),h:r('1,2,3,4,5,6,7,8,9,10,12')}];
+const F10=[{a:r('10,11,12,13,13,14,14,15,15,16,18'),d:r('13,14,16,17,18,20,21,22,23,25,26'),l:r('10,10,11,12,13,13,13,14,15,15,16'),h:q(15)},
+{a:r('13,14,16,17,18,20,21,22,23,25,26'),d:r('11,12,13,14,14,15,15,16,17,17,19'),l:q(14),h:r('11,11,12,13,13,14,14,15,15,16,17')},
+{a:r('14,15,17,18,19,21,22,23,24,26,27'),d:r('10,11,12,13,14,14,15,15,16,17,19'),l:q(15),h:r('10,11,12,13,13,14,14,15,15,16,17')}];
+const F11=[{a:r('12,13,14,15,15,16,17,17,18,18,19'),d:r('15,16,17,18,19,22,23,24,25,27,28'),l:r('12,12,13,14,15,15,16,16,17,17,18'),h:q(17)},
+{a:r('15,16,18,19,20,22,23,24,25,27,28'),d:r('13,14,15,16,16,17,18,18,19,19,21'),l:q(16),h:r('13,13,14,15,15,16,16,17,17,18,20')},
+{a:r('16,17,19,20,21,23,24,25,26,28,30'),d:r('12,13,14,15,16,16,17,18,19,19,21'),l:q(17),h:r('12,13,14,15,15,16,16,17,18,18,20')}];
+const TL=[];for(let t=1;t<=9;t++)TL.push({n:'T'+t,s:B.map(x=>[x.a[t-1],x.d[t-1],x.l[t-1],x.h[t-1]])});
+[F10,F11].forEach((F,k)=>{for(let c=0;c<=10;c++)TL.push({n:'T'+(10+k)+' FC'+c,s:F.map(x=>[x.a[c],x.d[c],x.l[c],x.h[c]])})});
+const TY=['Infantry','Lancer','Marksman'],SN=['Attack','Defense','Lethality','Health'];
+const SL=[[544.4,534.8,353.5,448],[572.1,516.8,403.3,247.4],[567.4,520.3,329.4,266.8]];
+const SR=[[611.8,564.3,338.7,336.2],[696.5,654.5,350,344.5],[562.9,525.1,406.8,393.9]];
+const HD={L:[{t:0,lv:80,st:4,sk:0,wp:2,g:[[80,3],[20,11],[100,5],[70,1]]},{t:2,lv:80,st:3,sk:4,wp:1,g:[[10,0],[0,0],[0,0],[0,0]]},{t:1,lv:80,st:4,sk:3,wp:3,g:[[100,4],[20,2],[0,0],[85,2]]}],
+R:[{t:2,lv:80,st:4,sk:0,wp:3,g:[[100,7],[88,6],[75,5],[65,4]]},{t:1,lv:80,st:5,sk:3,wp:3,g:[[70,3],[65,2],[65,2],[70,2]]},{t:0,lv:80,st:5,sk:0,wp:2,g:[[72,4],[60,2],[60,2],[65,2]]}]};
+const XP={L:[{lv:30,s:[3,3,1,0,0]},{lv:40,s:[4,4,6,3,0]}],R:[{lv:50,s:[5,6,5,6,7]},{lv:30,s:[5,4,3,0,0]}]};
+const $=id=>document.getElementById(id),V=id=>+$(id).value||0,nf=n=>Math.round(n).toLocaleString();
+const num=(id,v)=>`<input type="number" inputmode="decimal" id="${id}" value="${v}">`;
+const mr=(l,a,b,c='')=>`<div class="mr ${c}"><div class="L">${a}</div><b>${l}</b><div class="R">${b}</div></div>`;
+const sec=(t,b)=>`<div class="sec"><h2>${t}</h2>${b}</div>`;
+const opt=(arr,sel)=>arr.map((t,i)=>`<option value="${i}"${i==sel?' selected':''}>${t}</option>`).join('');
+let h='';
+// troops
+h+=sec('Troops',mr('Total troops',num('LT',144710),num('RT',137210))+TY.map((t,i)=>mr(t+' %',num('Lp'+i,[50,20,30][i])+`<span class="cnt" id="Lc${i}"></span>`,num('Rp'+i,[33.99,33,33][i])+`<span class="cnt" id="Rc${i}"></span>`)).join('')+TY.map((t,i)=>mr(t+' tier',`<select id="Lt${i}">${opt(TL.map(x=>x.n),12)}</select>`,`<select id="Rt${i}">${opt(TL.map(x=>x.n),12)}</select>`)).join('')
++`<details class="pad"><summary>Base stats per troop (editable)</summary>${['L','R'].map(s=>`<table class="bs"><tr><th>${s=='L'?'You':'Enemy'}</th>${SN.map(n=>`<th>${n.slice(0,4)}</th>`).join('')}</tr>${TY.map((t,i)=>`<tr><td>${t}</td>${[0,1,2,3].map(j=>`<td class="${s}">${num(s+'b'+i+j,TL[12].s[i][j])}</td>`).join('')}</tr>`).join('')}</table>`).join('<br>')}</details>`);
+h+='<div id="aPS"></div>';
+// stats
+h+=sec('Stat bonuses (%)',TY.map((t,i)=>SN.map((n,j)=>mr(t+' '+n,num(`Ls${i}${j}`,SL[i][j]),num(`Rs${i}${j}`,SR[i][j]))).join('')).join(''));
+// heroes
+const hero=(s,k)=>{const d=HD[s][k],p=s+'h'+k;return `<div class="hc ${s}"><div class="f"><label class="w">Troop type<select id="${p}t">${opt(TY,d.t)}</select></label><label>Level${num(p+'l',d.lv)}</label><label>Stars${num(p+'s',d.st)}</label><label>S skill${num(p+'k',d.sk)}</label><label>Weapon +${num(p+'w',d.wp)}</label></div><details><summary>Gear</summary>${d.g.map((g,i)=>`<div class="f"><label>Piece ${i+1} +${num(`${p}e${i}`,g[0])}</label><label>Mastery Lv${num(`${p}m${i}`,g[1])}</label></div>`).join('')}</details></div>`};
+h+='<div id="aHS"></div>';
+h+=sec('Hero levels & gear',[0,1,2].map(k=>`<div class="pair">${hero('L',k)}${hero('R',k)}</div>`).join(''));
+const exp=(s,k)=>{const d=XP[s][k],p=s+'x'+k;return `<div class="hc ${s}"><div class="f"><label class="w">Expert level${num(p+'l',d.lv)}</label></div><div class="f e">${d.s.map((v,i)=>`<label>S${i+1}${num(p+'s'+i,v)}</label>`).join('')}</div></div>`};
+h+=sec('Experts',[0,1].map(k=>`<div class="pair">${exp('L',k)}${exp('R',k)}</div>`).join('')+'<div class="pad">Skill level 0 = locked.</div>');
+$('app').innerHTML=h;
+// tuning
+const TN=[['dw','Defense weight',1],['lw','Lethality weight',1],['cb','Counter bonus %',10],['ls','Lancer hits on Marksman %',20],['IS','Injured share of casualties %',35],['LS','Lost (dead) share %',0],['w_lv','Dmg % per hero level',.05],['w_st','per star',.5],['w_sk','per S skill',.5],['w_wp','per weapon +',.5],['w_ge','per gear enhance pt',.01],['w_gm','per gear mastery Lv',.1],['w_el','Dmg % per expert level',.05],['w_es','per expert skill Lv',.3]];
+$('tune').innerHTML=`<label style="grid-column:1/-1"><input type="checkbox" id="fx" checked style="width:auto"> Include hero and expert effects</label>`+TN.map(t=>`<label>${t[1]}<input type="number" step="any" id="${t[0]}" value="${t[2]}"></label>`).join('');
+$('real').innerHTML=`<label>Real survivors: you<input type="number" id="rl" placeholder="e.g. 57178"></label><label>Real survivors: enemy<input type="number" id="rr" placeholder="e.g. 0"></label>`;
+// events
+const upd=()=>{for(const s of 'LR'){const n=[0,1,2].map(i=>V(s+'p'+i)),sm=n[0]+n[1]+n[2]||1;n.forEach((x,i)=>$(`${s}c${i}`).textContent=nf(V(s+'T')*x/sm)+' troops')}
+for(let i=0;i<3;i++)for(let j=0;j<4;j++){const a=$(`Ls${i}${j}`),b=$(`Rs${i}${j}`),x=+a.value,y=+b.value;a.className=x>y?'up':x<y?'dn':'';b.className=y>x?'up':y<x?'dn':''}};
+document.addEventListener('input',upd);upd();
+document.querySelectorAll('select[id^="Lt"],select[id^="Rt"]').forEach(e=>e.onchange=()=>{const s=e.id[0],i=+e.id[2];for(let j=0;j<4;j++)$(`${s}b${i}${j}`).value=TL[+e.value].s[i][j]});
+// sim
+function side(s){const n=[0,1,2].map(i=>V(s+'p'+i)),sm=n[0]+n[1]+n[2]||1,T=V(s+'T'),m=[1,1,1];let E=fin({...Z0},ZC());
+ if($('fx').checked){E=EOf(s,'a');let hb=[0,0,0],eb=0;
+  for(let k=0;k<3;k++){const p=s+'h'+k;let x=V(p+'l')*V('w_lv')+V(p+'s')*V('w_st')+V(p+'k')*V('w_sk')+V(p+'w')*V('w_wp');
+   for(let i=0;i<4;i++)x+=V(`${p}e${i}`)*V('w_ge')+V(`${p}m${i}`)*V('w_gm');hb[+$(p+'t').value]+=x}
+  for(let k=0;k<2;k++){const p=s+'x'+k;eb+=V(p+'l')*V('w_el');for(let i=0;i<5;i++)eb+=V(p+'s'+i)*V('w_es')}
+  for(let i=0;i<3;i++)m[i]=(1+hb[i]/100)*(1+eb/100)}
+ return{c:n.map(x=>T*x/sm),s:[0,1,2].map(i=>[0,1,2,3].map(j=>V(`${s}s${i}${j}`))),b:[0,1,2].map(i=>[0,1,2,3].map(j=>V(`${s}b${i}${j}`))),m,E}}
+function hit(P,Q,an,dn,C){const k=[0,0,0],f=dn.findIndex(x=>x>.5);if(f<0)return k;
+ for(let i=0;i<3;i++){if(an[i]<=.5)continue;
+  const pe=P.E.c[i],A=P.b[i][0]*(1+(P.s[i][0]+pe.a)/100)*(1-Q.E.A/100),L=P.b[i][2]*(1+(P.s[i][2]+pe.l)/100)*(1-Math.min(Q.E.N,90)/100),w=[0,0,0];
+  w[f]=1;if(i==1&&dn[2]>.5&&f!=2){w[f]=1-C.ls;w[2]=C.ls}
+  for(let j=0;j<3;j++){if(!w[j])continue;
+   const qe=Q.E.c[j],D=Q.b[j][1]*(1+(Q.s[j][1]+qe.f)/100)*(1-P.E.F/100),H=Q.b[j][3]*(1+(Q.s[j][3]+qe.h)/100),m=(j==(i+1)%3?1+C.cb:1)*(1+pe.d/100)*(1+P.E.T/100)*(1-Math.min(qe.t,90)/100)*(1-Math.min(Q.E.D,90)/100);
+   k[j]+=an[i]*w[j]*(Math.max(A-C.dw*D,0)+C.lw*L)*m*P.m[i]/H}}
+ return k}
+$('go').onclick=()=>{
+ const sf=mode=='s'?sideS:side,P=sf('L'),Q=sf('R'),C={dw:V('dw'),lw:V('lw'),cb:V('cb')/100,ls:V('ls')/100},sum=x=>x[0]+x[1]+x[2];
+ let a=[...P.c],b=[...Q.c],g=0;
+ while(sum(a)>.5&&sum(b)>.5&&g++<200000){
+  const ka=hit(P,Q,a,b,C),kb=hit(Q,P,b,a,C);let dt=1e9;
+  ka.forEach((k,j)=>{if(k>0)dt=Math.min(dt,Math.max(.02*b[j],1)/k)});kb.forEach((k,j)=>{if(k>0)dt=Math.min(dt,Math.max(.02*a[j],1)/k)});
+  if(dt>=1e9)break;
+  b=b.map((v,j)=>{v=Math.max(0,v-ka[j]*dt);return v<.5?0:v});a=a.map((v,j)=>{v=Math.max(0,v-kb[j]*dt);return v<.5?0:v});
+ }
+ const st=(s0,e)=>{const t=sum(s0),sv=sum(e),cas=t-sv,lost=cas*V('LS')/100,inj=(cas-lost)*V('IS')/100;return{t,lost,inj,lt:cas-lost-inj,sv}};
+ const x=st(P.c,a),y=st(Q.c,b),A=sum(a),Bs=sum(b);
+ const txt=A>Bs?'VICTORY!':Bs>A?'DEFEAT':'DRAW';
+ const rl=$('rl').value,rr=$('rr').value,cmp=(n,m,real)=>real===''?'':`<br>${n}: model ${nf(m)} vs real ${nf(+real)} (${m>=+real?'+':''}${nf(m-real)})`;
+ out.hidden=false;
+ out.innerHTML=`<div class="vb">${txt}</div>`+mr('Troops',nf(x.t),nf(y.t))+mr('Total power',nf(pwr(P)),nf(pwr(Q)))+mr('Losses',nf(x.lost),nf(y.lost))+mr('Injured',nf(x.inj),nf(y.inj),'red')+mr('Lightly injured',nf(x.lt),nf(y.lt))+mr('Survivors',nf(x.sv),nf(y.sv))
+ +`<div class="pad">Survivors by type, ${$('nL').value||'You'}: ${a.map((v,i)=>TY[i]+' '+nf(v)).join(', ')}<br>${$('nR').value||'Enemy'}: ${b.map((v,i)=>TY[i]+' '+nf(v)).join(', ')}${cmp('You',A,rl)}${cmp('Enemy',Bs,rr)}</div>`;
+ out.scrollIntoView({behavior:'smooth',block:'start'});
+};
+// ---- Simple mode + hero skills ----
+const Z0={d:0,a:0,f:0,l:0,h:0,t:0,A:0,F:0,T:0,N:0,D:0};
+const ZC=()=>[0,1,2].map(()=>({...Z0})),fin=(E,C)=>(E.c=C.map(x=>{const o={};for(const k in x)o[k]=E[k]+x[k];return o}),E);
+const EF={d:'Damage dealt +%',a:'Attack +%',f:'Defense +%',l:'Lethality +%',h:'Health +%',t:'Damage taken −%',A:'Enemy Attack −%',F:'Enemy Defense −%',T:'Enemy takes more dmg +%',N:'Enemy Lethality −%',D:'Enemy damage dealt −%'};
+const CL={I:'Inf',L:'Lan',M:'Mks'};
+const HRD=`Bahiti|0|M
+- Sixth Sense: All troops take 20% less damage. @t=20
+- Fluorescence: 50% chance for all troops' attacks to deal 50% more damage. @~d=25
+Charlie|0|?
+- Demolitions Expert: Coal Mine output +25%.
+- Coal Extraction: Coal gathering speed +25%.
+Cloris|0|?
+- Top Hunter: Hunter's Hut output +25%.
+- Predator: Meat gathering speed +25%.
+Eugene|0|?
+- Woodland Inheritor: Sawmill output +25%.
+- Master Woodcutter: Wood gathering speed +25%.
+Gina|0|?
+- Endurance Training: Stamina cost −20%.
+- Quick Paced: Hunting march speed +100%.
+Jasser|0|M
+- Tactical Genius: All troops' damage dealt +25%. @d=25
+- Enlightened Warfare: Research speed +15%.
+Jessie|0|L
+- Stand of Arms: All troops' damage dealt +25%. @d=25
+- Bulwarks: All troops take 20% less damage. @t=20
+Ling Xue|0|?
+- Fearsome Aura: Enemy troops' Attack −20%. @A=20
+- Total Control: Troop training speed +20%.
+Lumak Bokan|0|?
+- Tactical Deception: Enemy troops' damage dealt −20%. @D=20
+- Huntsman's Gift: Hunting march speed +100%.
+Patrick|0|L
+- Super Nutrients: All troops' Health +25%. @h=25
+- Caloric Booster: All troops' Attack +25%. @a=25
+Seo-yoon|0|M
+- Rallying Beat: All troops' Attack +25%. @a=25
+- Soothing Dance: Infirmary healing speed +50%.
+Sergey|0|I
+- Defenders' Edge: All troops take 20% less damage. @t=20
+- Weaken: Enemy troops' Attack −20%. @A=20
+Smith|0|?
+- Burnished Iron: Iron Mine output +25%.
+- Craftsmanship: Iron gathering speed +25%.
+Jeronimo|1|I
+- Battle Manifesto: All troops' damage dealt +25%. @d=25
+- Swordmentor: All troops' Attack +25%. @a=25
+- Expert Swordsmanship: All troops' damage dealt +30% for 2 turns every 4 turns. @~d=15
+Molly|1|L
+- Snow's Grace: 50% chance to reduce all troops' damage taken by 50%. @~t=25
+- Ice Dominion: 50% chance to increase damage dealt by 50%. @~d=25
+- Youthful Rage: All troops' damage dealt +25%. @d=25
+Natalia|1|I
+- Feral Protection: 50% chance to reduce all troops' damage taken by 50%. @~t=25
+- Queen of the Wild: All troops' Attack +25%. @a=25
+- Call of the Wild: All troops' damage dealt +25%. @d=25
+Zinman|1|M
+- Implacable: All troops' Defense and Health +10%. @f=10,h=10
+- Bastionist: Resource consumption −15% and building upgrade speed +15%.
+- Positional Battler: All troops' Lethality +25%. @l=25
+Alonso|2|M
+- Onslaught: 50% chance to increase all troops' Lethality by 50%. @~l=25
+- Iron Strength: 50% chance on troop attack to reduce enemy damage dealt by 50% for 2 turns. @~D=25
+- Poison Harpoon: 50% chance on troop attack to increase damage dealt by 50%. @~d=25
+Flint|2|I
+- Pyromaniac: Infantry damage dealt +100%. @d=100/I
+- Burning Resolve: All troops' Attack +25%. @a=25
+- Immolation: All troops' Lethality +25%. @l=25
+Philly|2|L
+- Vigor Tactics: All troops' Attack +15% and Defense +10%. @a=15,f=10
+- Dosage Boost: 25% chance for all troops' attacks to deal 200% damage. @~d=25
+- Energizing Shot: 40% chance to reduce all troops' damage taken by 50%. @~t=20
+Greg|3|M
+- Sword of Justice: 20% chance to increase all troops' damage dealt by 40% for 3 turns. @~d=8
+- Deterrence of Law: 20% chance to reduce enemy damage dealt by 50% for 2 turns. @~D=10
+- Law and Order: All troops' Health +25%. @h=25
+Logan|3|I
+- Lion's Might: Enemy troops' Attack −20%. @A=20
+- Lion Intimidation: All troops take 20% less damage. @t=20
+- Leader Inspiration: All troops' Health +25%. @h=25
+Mia|3|L
+- Bad Luck Streak: 50% chance to increase target damage taken by 50%. @~T=25
+- Lucky Charm: 50% chance to increase troops' Attack by 50%. @~a=25
+- Ritual Deciphering: 40% chance to reduce all troops' damage taken by 50%. @~t=20
+Ahmose|4|I
+- Viper Formation: Infantry pauses its attack every fourth attack, reducing incoming damage for friendly troops.
+- Prayer of Flame: Infantry damage dealt +100%. @d=100/I
+- Blade of Light: Infantry damage +30%; target takes +15% damage.
+Lynn|4|M
+- Song of Lion: 50% chance to increase all troops' damage dealt by 50%. @~d=25
+- Melancholic Ballad: Enemy damage dealt −20%. @D=20
+- Oonai Cadenza: Marksmen gain +5% Attack every 3 attacks, stacking until battle ends.
+Reina|4|L
+- Assassin's Instinct: Normal attack damage +30% for all troops. @~d=30
+- Swift Jive: 20% chance for all troops to dodge normal attacks. @~t=20
+- Shadow Blade: Lancers have a 25% chance to perform an extra attack dealing 200% damage.
+Gwen|5|M
+- Eagle Vision: Target damage taken +25%. @T=25
+- Air Dominance: Every 5 attacks, troops deal bonus damage (100% at level 5), with an additional target vulnerability effect. @~d=20
+Hector|5|I
+- Survival Instincts: 40% chance to reduce all troops' damage taken by 50%. @~t=20
+- Rampant: Infantry and Marksmen receive a powerful escalating damage bonus over 10 attacks.
+Norah|5|L
+- Combined Arms: Infantry and Marksmen damage taken −15%, damage dealt +15%.
+- Sneak Strike: Lancers have a chance to deal bonus damage.
+- Momentum: Every 5 Lancer attacks, all troops gain +25% damage dealt and −25% damage taken for 2 turns.
+Renee|6|L
+- Nightmare Trace: Every 2 turns, Lancers mark targets for bonus damage.
+- Dreamcatcher: Lancers deal +150% damage to marked targets.
+- Dreamslice: All troops deal +75% damage to marked targets.
+Wayne|6|M
+- Thunder Strike: Every 4 turns, all troops launch an extra attack, dealing 100% damage. @~d=25
+- Roundabout Hit: Every other attack, Marksmen deal bonus damage against Lancers and Marksmen.
+Wu Ming|6|I
+- Shadow's Evasion: Infantry take 25% less damage from normal attacks and 30% less from skills.
+- Crescent Uplift: All troops' damage dealt +20%. @d=20
+- Elemental Resonance: All troops' skill damage dealt +25%.
+Bradley|7|M
+- Veteran's Might: All troops' Attack +25%. @a=25
+- Power Shot: Increased damage against enemy Lancers and Infantry.
+Edith|7|I
+- Strategic Balance: Marksmen take 20% less damage; Lancers deal 20% more damage.
+- Ironclad: Infantry take 20% less damage. @t=20/I
+- Steel Sentinel: All troops' Health +25%. @h=25
+Gordon|7|L
+- Venom Infusion: Every 2 attacks, Lancers deal bonus damage and poison enemies.
+- Chemical Terror: Lancer damage +150% every 3 turns, while reducing enemy damage.
+Gatot|8|I
+- Golden Guard: Infantry Defense +30%. @f=30/I
+- King's Bestowal: Infantry gain a shield equal to 30% of Attack after attacking.
+- Royal Legion: Enemy Attack −25%. @A=25
+Hendrik|8|M
+- Worm's Ravage: Enemy Defense −25%. @F=25
+- Armor of Barnacles: All troops gain +30% Defense every 4 turns for 2 turns. @~f=15
+- Dragon's Heir: Every 3 turns, Marksmen launch an attack dealing 40% damage to all enemies.
+Sonya|8|L
+- Treasure Hunter: All troops' damage +20%. @d=20
+- Bounty Temptation: Lancers deal bonus damage every 2 attacks and all troops gain +5% Attack for 1 turn.
+Fred|9|L
+- Hydraulic Suppression: Enemy Lethality −20%. @N=20
+- Acidification: Enemy Infantry take 20% more damage.
+- Floodbringer: Lancers deal +200% damage every 4 strikes and reduce enemy damage dealt on the following turn.
+Magnus|9|I
+- Rapacious: All troops' Attack +25%. @a=25
+- Iron Phalanx: Infantry have a chance to gain +50% Defense for 1 turn.
+- Iceman: Infantry take 10% less damage; Marksmen deal 10% more damage.
+Xura|9|M
+- Fungal Fog: All troops' damage dealt −20%? (source unclear, unverified)
+- Piercing Arrow: Marksmen deal bonus damage every 2 strikes and increase target damage taken.
+Blanchette|10|M
+- Armed to the Teeth: All troops' Lethality +25%. @l=25
+- Blood Hunter: Marksmen deal +75% damage every 3 rounds.
+- Crimson Sniper: Marksmen deal bonus damage against enemy Lancers and Marksmen every 2 strikes.
+Freya|10|L
+- Fog of War: Enemy Attack −20%. @A=20
+- Blood Moon Scythe: Lancer normal attacks have a 50% chance to deal 100% bonus damage.
+- Night's Vengeance: Infantry and Marksmen take 15% less damage and deal 15% more damage.
+Gregory|10|I
+- Legion of the Sun: All troops' Attack +15% and Defense +10%. @a=15,f=10
+- Charged Assault: All troops' normal attacks have a 25% chance to deal critical damage.
+- Unbroken: Infantry take less damage.
+Eleonora|11|I
+- Scorching Sun: All troops' Health +25%. @h=25
+- Solaris Nexus: Infantry take 10% less damage; Marksmen deal 10% more damage.
+- Soaring Flame: Every 5 Infantry attacks, all troops gain +25% damage dealt and −25% damage taken for 2 turns.
+Lloyd|11|L
+- Bird Invasion: Enemy Lethality −20%. @N=20
+- Iceflare Bomb: Every 3 turns, Lancer Attack +150% and enemy Lethality −6%? (source unclear, unverified)
+Rufus|11|M
+- Inferno Regiment: All troops' Attack +25%. @a=25
+- Armor Crush: Marksmen deal +60% damage per attack and increase target damage taken by 5% for 1 turn.
+Hervor|12|I
+- Call For Blood: All troops' Lethality +25%. @l=25
+- Undying: Infantry take 25% less damage from normal attacks and 30% less from skills.
+- Battlethirsty: Infantry take 15% less damage and deal 15% more damage.
+Karol|12|L
+- In the Wings: All troops take 20% less damage. @t=20
+- Shieldbreaker: All troops deal bonus damage to Lancers and Infantry.
+- Standard of Ages: All troops' Attack +15% and Defense +10%. @a=15,f=10
+Ligeia|12|M
+- Nerf Poison: Enemy Defense −25%. @F=25
+- Corrosion: Marksmen deal +100% damage every 2 attacks and increase target damage taken by 5%.
+- Toxic Tip: Marksmen deal bonus damage against targets every 2 attacks and reduce target damage dealt.
+Flora|13|L
+- Enmiring Vines: 50% chance to increase enemy damage taken by 50%. @~T=25
+- Plantage: Infantry damage taken −25%; Lancer damage dealt +25%. @t=25/I,d=25/L
+Gisela|13|I
+- Alloyed Defense: Infantry Defense +30%. @f=30/I
+- Scavengeworks: Infantry attacks have a 40% chance to increase all troops' Defense by 50% for 1 turn.
+- Trial Shield: 40% chance to reduce all troops' damage taken by 50%. @~t=20
+Vulcanus|13|M
+- Raging Storm: Enemy Attack −20%. @A=20
+- Breaker Steel: Every 5 attacks, all troops deal bonus damage (100% at level 5) and increase target damage taken. @~d=20
+Cara|14|M
+- Smoky Encounter: Enemy Lethality −20%. @N=20
+- Mech Pet: All troops' normal attack damage +30%. @~d=30
+- Witch's Wrath: Marksmen deal bonus damage against Lancers and Marksmen every 2 attacks.
+Dominic|14|L
+- Mystic Mechanism: All troops' damage dealt +20%. @d=20
+- Spiky Assault: Lancers deal +60% damage per attack and make targets take 5% more damage.
+Elif|14|I
+- Shackling Veil: Enemy Attack −25%. @A=25
+- Slash Formation: All troops' Attack +15% and Defense +10%. @a=15,f=10
+- Enchanting Tapestry: Infantry gain a shield equal to 30% of Attack for 1 turn when attacking.
+Estrella|15|L
+- Corrosive Color: Enemy Defense −25%. @F=25
+- Dawn Canvas: All troops' Attack +15% and Defense +10%. @a=15,f=10
+- Splendid Scene: Infantry damage taken −25%; Lancer damage dealt +25%. @t=25/I,d=25/L
+Hank|15|I
+- Roaring Rage: All troops' Lethality +25%. @l=25
+- Flying Sparks: Every 5 Infantry attacks, all troops gain +25% damage dealt and −25% damage taken for 2 turns.
+Viveca|15|M
+- Nightfall Legion: All troops' Attack +25%. @a=25
+- Shadow World: Marksmen have a chance to deal bonus damage to enemies.
+Aisling|16|M
+- Songs of the Ancestors: All troops' damage dealt +20%. @d=20
+- Rock Storm: Marksmen deal +150% damage every 3 turns; exhausted enemies deal 30% less damage.
+- Forest Fury: Marksmen gain +40% bonus damage every 3 turns.
+Seigel|16|I
+- Armor of Night: All troops' Health +25%. @h=25
+- Night's Defense: Infantry Attack is reduced, while enemy Lancer and Marksman Attack are reduced.
+Ursar|16|L
+- Forest Spores: Enemy Attack −25%. @A=25
+- Horn of the Ancients: Lancer and Marksman Lethality +30% for 2 turns; enemy Defense −30% for 1 turn.
+- Poison Tips: Lancers deal bonus damage every 2 attacks and increase target damage taken.
+Aiden|17|I
+- Starfire Wall: Infantry have a 40% chance to increase troops' Defense by 50% for 1 turn.
+- Scarlet Brigade: All troops' Attack +15% and Defense +10%. @a=15,f=10
+- Rush: Every 2 turns, all troops' Attack +50% for 1 turn. @~a=25
+Bertha|17|L
+- Dissection: All troops' Lethality +25%. @l=25
+- Vengeance: Every second Lancer attack deals +125% damage and grants Marksmen +6% Attack for 1 turn.
+- Lethal Precision: Lancers deal +60% damage per attack and inflict Weakness, increasing target damage taken by 5%.
+Eleanor|17|M
+- Theoretical Advantage: Enemy Defense −25%. @F=25
+- Pierce Caliber: Marksmen have a chance to deal bonus damage and gain increased damage against targets.
+- Trajectoids: Marksmen deal bonus damage against enemy Marksmen every 2 attacks.
+Aisha|18|M
+- Fire Armor: All troops take 25% less damage. @t=25
+- Scorching Tides: Every 3 turns, enemy Infantry and Lancer Defense −60%, allied Marksmen Attack +60% for 1 turn.
+- Light Blast: Marksmen have a chance to deal bonus damage to all enemies.
+Jordan|18|I
+- Blessings of the Deep: All troops' Health +25%. @h=25
+- Tsunami Strike: Every 2 turns, Lancer and Marksman Lethality +30%; enemy Defense −30%.
+- Unbreakable Dam: Infantry take 25% less damage from normal attacks and 30% less from skills.
+Nikola|18|L
+- Static Frailty: Enemy Attack −25%. @A=25
+- Static Tips: Lancers deal +60% damage per attack and reduce target Defense by 5%.
+- Resonance Upgrade: Marksmen and Infantry take 15% less damage and deal 15% more damage.
+Aurora|19|M
+- Frosting Smoke: Enemy Attack −25%. @A=25
+- Boom Dominance: Marksmen deal +125% damage every 2 attacks; Lancer Lethality +30% for 1 turn.
+- Rearward Rumble: Marksmen deal bonus damage against enemy Lancers and Marksmen.
+Balor|19|I
+- Shattering Roar: Enemy Lethality −20%. @N=20
+- Jagged Edge: 40% chance to reduce all troops' damage taken by 50%. @~t=20
+- Earthshaker: Allied Infantry Attack −20%; enemy Marksman and Lancer Attack −35%.
+Luca|19|L
+- Deep Strike: Enemy Defense −25%. @F=25
+- Harassment: Every second Lancer attack deals +125% damage and increases allied Marksmen Attack by 6% for 1 turn.
+- Agile Steps: All troops have a 20% chance to dodge normal attacks. @~t=20`;
+const HR=[];HRD.split('\n').forEach(l=>{if(l[0]=='-'){const[t,e='']=l.slice(2).split(' @'),i=t.indexOf(': ');HR[HR.length-1].k.push({n:t.slice(0,i),x:t.slice(i+2),a:e[0]=='~',e:e.replace('~','').split(',').filter(Boolean).map(y=>{const b=y.split('=');const v=b[1].split('/');return[b[0],+v[0],v[1]?'ILM'.indexOf(v[1]):-1]})})}else if(l){const p=l.split('|');HR.push({n:p[0],g:+p[1],c:p[2],k:[]})}});
+const hid=n=>HR.findIndex(h=>h.n==n);
+const HO='<option value="-1">— none —</option>'+HR.map((h,i)=>`<option value="${i}">G${h.g} ${h.n}${CL[h.c]?' ('+CL[h.c]+')':''}${h.k.some(z=>z.e.length)?' ★':''}</option>`).join('');
+const tsel=(id,v)=>`<select id="${id}">${opt(TL.map(x=>x.n),v)}</select>`;
+const DH={L:['Jeronimo','Molly','Bahiti'],R:['Natalia','Jasser','Patrick']};
+let sh=sec('Troops',mr('Total troops',num('SLT',144710),num('SRT',137210))+TY.map((t,i)=>mr(t+' %',num('SLp'+i,[50,20,30][i])+`<span class="cnt" id="SLc${i}"></span>`,num('SRp'+i,[34,33,33][i])+`<span class="cnt" id="SRc${i}"></span>`)).join('')+mr('Ratio total','<span class="cnt" id="SLx"></span>','<span class="cnt" id="SRx"></span>')+TY.map((t,i)=>mr(t+' tier',tsel('SLt'+i,12),tsel('SRt'+i,12))).join(''));
+sh+=sec('Total power','<div class="pad" id="pwr"></div>');
+const hsec=p=>sec('Heroes & skills',[0,1,2].map(k=>`<div class="pair">${['L','R'].map(s=>`<div class="hc ${s}"><label class="w" style="font-size:10px;color:var(--mu)">Hero ${k+1}<select id="${p}${s}H${k}" data-k="${k}" data-p="${p}" data-s="${s}">${HO}</select></label><div id="${p}${s}S${k}"></div></div>`).join('')}</div>`).join('')+'<div class="pad">★ = skill numbers loaded from the Hero Expedition Skills list at the bottom. “~” = expected value of a chance or timed skill (e.g. 50% chance for +50% = +25%); edit it if you know better. Skills with no number (class-only, stacking, conditional) have a “Set your own value” row: pick the effect, the troop type it applies to, and the %. Every value can be edited, and “Skill level” scales them from the level-5 numbers (an approximation).</div>');
+sh+=hsec('');
+$('simple').innerHTML=sh;
+$('aPS').innerHTML=sec('Total power','<div class="pad" id="apwr"></div>');
+$('aHS').innerHTML=hsec('a');
+const CO='<option value="">All</option>'+TY.map((t,i)=>`<option value="${i}">${t.slice(0,3)} only</option>`).join('');
+const EO=Object.keys(EF).map(c=>`<option value="${c}">${EF[c]}</option>`).join('');
+const fl='display:flex;gap:4px';
+function rsk(p,s,k){const h=HR[+$(`${p}${s}H${k}`).value],q=p+s;let o='';
+ if(h)o+=`<label class="w" style="font-size:10px;color:var(--mu)">Skill level (values scale from level 5)<select data-lq="${q}${k}">${[5,4,3,2,1].map(n=>`<option>${n}</option>`).join('')}</select></label>`;
+ if(h)h.k.forEach((z,i)=>{o+=`<div class="sk"><label><input type="checkbox" id="${q}c${k}_${i}" checked> ${z.a?'~ ':''}${z.n}</label><span class="cnt" style="text-align:left">${z.x}</span>`+(z.e.length?z.e.map((e,j)=>`<label>${EF[e[0]]}<span style="${fl}"><input type="number" data-b="${e[1]}" id="${q}v${k}_${i}_${j}" value="${e[1]}"><select id="${q}l${k}_${i}_${j}">${CO.replace(`value="${e[2]}"`,`value="${e[2]}" selected`)}</select></span></label>`).join(''):`<label>Set your own value<select id="${q}y${k}_${i}">${EO}</select><span style="${fl}"><input type="number" data-b="0" id="${q}v${k}_${i}_0" value="0"><select id="${q}l${k}_${i}_0">${CO}</select></span></label>`)+'</div>'});
+ o+=[0,1].map(j=>`<div class="sk"><label>Custom ${j+1}<select id="${q}u${k}${j}">${EO}</select></label><label>Value %<span style="${fl}"><input type="number" id="${q}w${k}${j}" value="0"><select id="${q}z${k}${j}">${CO}</select></span></label></div>`).join('');
+ $(`${q}S${k}`).innerHTML=o}
+for(const p of ['','a'])for(const s of 'LR')DH[s].forEach((n,k)=>{$(`${p}${s}H${k}`).value=hid(n);rsk(p,s,k)});
+function EOf(s,p=''){const E={...Z0},q=p+s,C=ZC(),add=(k,v,c)=>{if(c===''||c==null)E[k]+=v;else C[+c][k]+=v};
+ for(let k=0;k<3;k++){const h=HR[+$(`${q}H${k}`).value];
+  if(h)h.k.forEach((z,i)=>{const c=$(`${q}c${k}_${i}`);if(!c||!c.checked)return;
+   if(z.e.length)z.e.forEach((e,j)=>add(e[0],V(`${q}v${k}_${i}_${j}`),$(`${q}l${k}_${i}_${j}`).value));
+   else add($(`${q}y${k}_${i}`).value,V(`${q}v${k}_${i}_0`),$(`${q}l${k}_${i}_0`).value)});
+  for(let j=0;j<2;j++)add($(`${q}u${k}${j}`).value,V(`${q}w${k}${j}`),$(`${q}z${k}${j}`).value)}
+ return fin(E,C)}
+function sideS(s){const n=[0,1,2].map(i=>V(`S${s}p${i}`)),sm=n[0]+n[1]+n[2]||1,T=V(`S${s}T`);
+ return{c:n.map(x=>T*x/sm),s:[0,1,2].map(()=>[0,0,0,0]),b:[0,1,2].map(i=>TL[+$(`S${s}t${i}`).value].s[i]),m:[1,1,1],E:EOf(s)}}
+function pwr(S){return S.c.reduce((t,c,i)=>{const b=S.b[i],x=S.s[i],E=S.E.c[i];return t+c*S.m[i]*(b[0]*(1+(x[0]+E.a)/100)+b[1]*(1+(x[1]+E.f)/100)+b[2]*(1+(x[2]+E.l)/100)+b[3]*(1+(x[3]+E.h)/100))*(1+E.d/100)/(1-Math.min(E.t,90)/100)},0)}
+const pwBox=(a,b)=>{const p=a/((a+b)||1)*100;
+ return `<div style="display:flex;height:14px;border-radius:7px;overflow:hidden"><div style="width:${p}%;background:var(--rd)"></div><div style="flex:1;background:var(--bl)"></div></div><p><b>${$('nL').value||'You'}</b> ${nf(a)} (${p.toFixed(1)}%) vs <b>${$('nR').value||'Enemy'}</b> ${nf(b)} (${(100-p).toFixed(1)}%)</p><p>Total power = troops × tier stats, with stat bonuses and hero/expert effects. It is an estimate, not the game’s power number.</p>`};
+const updS=()=>{for(const s of 'LR'){const n=[0,1,2].map(i=>V(`S${s}p${i}`)),sm=n[0]+n[1]+n[2];
+  n.forEach((x,i)=>$(`S${s}c${i}`).textContent=nf(V(`S${s}T`)*x/(sm||1))+' troops');
+  $(`S${s}x`).textContent='Total '+(+sm.toFixed(2))+'%'+(Math.abs(sm-100)>.01?' (scaled to 100%)':'')}
+ $('pwr').innerHTML=pwBox(pwr(sideS('L')),pwr(sideS('R')));
+ $('apwr').innerHTML=pwBox(pwr(side('L')),pwr(side('R')))};
+document.addEventListener('input',updS);
+document.addEventListener('change',e=>{const d=e.target.dataset;if(d&&d.k!==undefined)rsk(d.p,d.s,+d.k);if(d&&d.lq){const c=$(d.lq.slice(0,-1)+'S'+d.lq.slice(-1));c.querySelectorAll('input[data-b]').forEach(x=>x.value=+(x.dataset.b*e.target.value/5).toFixed(1))}updS()});
+const mod=z=>z.e.length?z.e.map(e=>EF[e[0]].replace('%',e[1]+'%')+(e[2]>=0?' ('+TY[e[2]]+' only)':'')).join(', ')+(z.a?' (estimated)':''):'not modeled (you can set a value in the calculator)';
+function rl(){const q=$('hq').value.toLowerCase(),hs=HR.filter(h=>!q||h.n.toLowerCase().includes(q));let o='';
+ [...new Set(hs.map(h=>h.g))].forEach(G=>{o+=`<details class="pad"${q?' open':''}><summary>Generation ${G}</summary>`+hs.filter(h=>h.g==G).map(h=>`<p><b>${h.n}</b>${CL[h.c]?' ('+CL[h.c]+')':''}<br>`+h.k.map(z=>`• <b>${z.n}</b>: ${z.x} <i>[${mod(z)}]</i>`).join('<br>')+'</p>').join('')+'</details>'});
+ $('hl').innerHTML=o||'<div class="pad">No match.</div>'}
+$('hq').oninput=rl;rl();
+let mode='s';
+function setMode(m){mode=m;$('simple').hidden=m!='s';$('app').hidden=m!='a';$('mS').className=m=='s'?'on':'';$('mA').className=m=='a'?'on':'';out.hidden=true}
+$('mS').onclick=()=>setMode('s');$('mA').onclick=()=>setMode('a');setMode('s');updS();
+</script></body></html>
