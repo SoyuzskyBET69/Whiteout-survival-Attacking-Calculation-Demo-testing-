@@ -41,6 +41,8 @@ table.bs{width:100%;border-collapse:collapse;font-size:12px}table.bs th{color:va
 </style></head><body>
 <h1>❄️ Battle Calculator</h1>
 <div class="vs"><input id="nL" value="You" aria-label="Your name"><input id="nR" value="Enemy" aria-label="Enemy name"></div>
+<details class="sec" id="imp"><summary style="padding:10px;font-weight:700">📋 Paste stats as text</summary><div class="pad">Ask any AI to read your screenshots with the prompt below, then paste its answer. You can also type freely, e.g. “Infantry attack 611.8, defense 564.3, lethality 338.7, health 336.2”. Fills troops, ratios, tiers, stat bonuses, hero names, and (Advanced) hero level, stars, S skill, weapon and gear (enhancement, mastery up to 20, legendary +N). Experts are not read. A box starts on its own side but follows “You” or “Enemy” headings in the text.</div><div class="pad"><label style="display:block;margin-top:6px"><b>Your stats</b><textarea id="impL" rows="6" placeholder="Paste here…" style="width:100%;box-sizing:border-box;background:transparent;color:inherit;border:1px solid #8886;border-radius:6px;padding:6px"></textarea></label><button id="impLGo" style="margin-top:4px">Fill my side</button><label style="display:block;margin-top:6px"><b>Enemy stats</b><textarea id="impR2" rows="6" placeholder="Paste here…" style="width:100%;box-sizing:border-box;background:transparent;color:inherit;border:1px solid #8886;border-radius:6px;padding:6px"></textarea></label><button id="impR2Go" style="margin-top:4px">Fill enemy side</button><div class="pad" id="impR"></div></div><details class="pad"><summary>Prompt to give the AI</summary><textarea id="impP" rows="10" readonly style="width:100%;box-sizing:border-box;background:transparent;color:inherit;border:1px solid #8886;border-radius:6px;padding:6px"></textarea><button id="impCopy" style="margin-top:6px">Copy prompt</button></details></details>
+<div class="sec"><div class="pad"><button id="svB">💾 Save</button> <button id="ldB">📂 Load saved</button> <span id="svR"></span><details><summary>Setup code (share with others)</summary><textarea id="svC" rows="3" placeholder="Code appears here, or paste one and tap Apply" style="width:100%;box-sizing:border-box;background:transparent;color:inherit;border:1px solid #8886;border-radius:6px;padding:6px"></textarea><button id="svMk">Make code</button> <button id="svAp">Apply code</button></details></div></div>
 <div class="tg"><button id="mS">Simple</button><button id="mA">Advanced</button></div>
 <div id="simple"></div>
 <div id="app"></div>
@@ -56,7 +58,7 @@ table.bs{width:100%;border-collapse:collapse;font-size:12px}table.bs th{color:va
 <p><b>Troops:</b> total troops × each type’s share. Tier sets base attack, defense, lethality and health per troop (editable under Base stats).</p>
 <p><b>Stat bonuses:</b> enter the 12 numbers from the game’s Stat Bonuses screen. They already include most hero and expert gear, so the extras below are kept small.</p>
 <p><b>Heroes &amp; skills (Advanced):</b> pick the same heroes as in Basic mode to add their Expedition skill effects on top of the stat bonuses. Choose “none” for any hero whose skills are already in your stat screen. Turned off by the checkbox below.</p>
-<p><b>Heroes and experts:</b> each point of level, star, skill, weapon, gear or expert skill adds a small damage bonus (weights in Tuning). A hero’s bonus applies to the troop type chosen for it; experts apply to all troops. Turn this off to use stat bonuses only.</p>
+<p><b>Heroes and experts:</b> each point of level, star, skill, weapon or gear adds a small damage bonus (weights in Tuning). A hero’s bonus applies to the troop type chosen for it. Experts add the Attack, Defense, Lethality and Health % you type to all troops. Turn this off to use stat bonuses only.</p>
 <p><b>Combat:</b> damage = [max(attack − defense, 0) + lethality] × counter (+10%: Infantry→Lancer→Marksman→Infantry). Troops hit the front-most living type; Lancers send 20% at Marksmen.</p>
 <p><b>Casualties:</b> every troop killed becomes injured (35%) or lightly injured (65%), matching real reports.</p></div></div>
 <div class="sec"><h2>Hero Expedition Skills</h2><div class="pad">Expedition (battle) skills of every hero, as listed at max level (5). Skills picked in the calculator load their numbers from this list. “Modeled” shows what the calculator uses; “not modeled” skills are economy, class-specific, stacking or conditional. Some third skills were only partly readable in the source and are marked unverified: check them in game.</div><div style="padding:0 10px 8px"><input id="hq" placeholder="Search hero…" aria-label="Search hero"></div><div id="hl"></div></div>
@@ -92,14 +94,29 @@ h+='<div id="aPS"></div>';
 // stats
 h+=sec('Stat bonuses (%)',TY.map((t,i)=>SN.map((n,j)=>mr(t+' '+n,num(`Ls${i}${j}`,SL[i][j]),num(`Rs${i}${j}`,SR[i][j]))).join('')).join(''));
 // heroes
-const hero=(s,k)=>{const d=HD[s][k],p=s+'h'+k;return `<div class="hc ${s}"><div class="f"><label class="w">Troop type<select id="${p}t">${opt(TY,d.t)}</select></label><label>Level${num(p+'l',d.lv)}</label><label>Stars${num(p+'s',d.st)}</label><label>S skill${num(p+'k',d.sk)}</label><label>Weapon +${num(p+'w',d.wp)}</label></div><details><summary>Gear</summary>${d.g.map((g,i)=>`<div class="f"><label>Piece ${i+1} +${num(`${p}e${i}`,g[0])}</label><label>Mastery Lv${num(`${p}m${i}`,g[1])}</label></div>`).join('')}</details></div>`};
+const hero=(s,k)=>{const d=HD[s][k],p=s+'h'+k;return `<div class="hc ${s}"><div class="f"><label class="w">Troop type<select id="${p}t">${opt(TY,d.t)}</select></label><label>Level${num(p+'l',d.lv)}</label><label>Stars${num(p+'s',d.st)}</label><label>S skill${num(p+'k',d.sk)}</label><label>Weapon +${num(p+'w',d.wp)}</label></div><details><summary>Gear</summary>${d.g.map((g,i)=>`<div class="f"><label>Piece ${i+1} +${num(`${p}e${i}`,g[0])}</label><label>Mastery Lv${num(`${p}m${i}`,g[1])}</label><label>Legendary +${num(`${p}a${i}`,g[2]||0)}</label></div>`).join('')}</details></div>`};
 h+='<div id="aHS"></div>';
 h+=sec('Hero levels & gear',[0,1,2].map(k=>`<div class="pair">${hero('L',k)}${hero('R',k)}</div>`).join(''));
-const exp=(s,k)=>{const d=XP[s][k],p=s+'x'+k;return `<div class="hc ${s}"><div class="f"><label class="w">Expert level${num(p+'l',d.lv)}</label></div><div class="f e">${d.s.map((v,i)=>`<label>S${i+1}${num(p+'s'+i,v)}</label>`).join('')}</div></div>`};
-h+=sec('Experts',[0,1].map(k=>`<div class="pair">${exp('L',k)}${exp('R',k)}</div>`).join('')+'<div class="pad">Skill level 0 = locked.</div>');
+const ef=t=>t.split(',').map(x=>{const b=x.split('=');return[b[0],+b[1]]});
+const EXD=[['— none —','Pick an expert.',[]],
+['Agnes','City growth. No battle skills.',[]],
+['Baldur','Alliance rewards. No battle skills.',[]],
+['Cyrille','Bear Hunt. No battle skills.',[]],
+['Fabian','Foundry and Tundra Arms League.',[['Craftsman of War','Foundry/Tundra Arms',ef('a=30,f=30'),0],['Heightened Firepower','Foundry/Tundra Arms',ef('l=30,h=30'),0]]],
+['Gareth','Permanent troop buffs.',[['Porcupine','',ef('f=50'),1],['Undefeated Will','',ef('h=50'),1],['Fearsome Reputation','',ef('N=5'),1]]],
+['Holger','Arena expert.',[['Arena Elite','Expedition Arena',ef('a=20,f=20'),0],['Legacy','Expedition Arena',ef('l=20,h=20'),0]]],
+['Justus','Exploration and rewards. No battle skills.',[]],
+['Kathy','Frostfire Mine expert.',[['Child of Frost','Frostfire Mine',ef('l=30,h=30'),0]]],
+['Romulus','Permanent troop buffs.',[['Last Line','',ef('a=10,f=10'),1],['Spirit of Aeetes','',ef('l=10,h=10'),1]]],
+['Ronne','Trade Route. Skill values not listed.',[]],
+['Valeria','State of Power expert.',[['Battle Concerto','State of Power Battle Phase',ef('l=30,h=30'),0]]]];
+function rsx(s,k){const x=EXD[+$(`${s}x${k}n`).value];$(`${s}x${k}h`).textContent=x[1];
+ $(`${s}x${k}S`).innerHTML=x[2].map((z,i)=>`<div class="sk"><label><input type="checkbox" id="${s}x${k}c${i}"${z[3]?' checked':''}> ${z[0]}${z[1]?' ('+z[1]+' only)':''}</label>`+z[2].map((e,j)=>`<label>${EF[e[0]]}<input type="number" id="${s}x${k}v${i}_${j}" value="${e[1]}"></label>`).join('')+'</div>').join('')}
+const exp=(s,k)=>`<div class="hc ${s}"><label class="w" style="font-size:10px;color:var(--mu)">Expert ${k+1}<select id="${s}x${k}n" data-xs="${s}${k}">${EXD.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join('')}</select></label><div class="cnt" id="${s}x${k}h" style="text-align:left">${EXD[0][1]}</div><div id="${s}x${k}S"></div><div class="cnt" style="text-align:left">Other bonuses (affinity etc.), added to all troops:</div><div class="f">${SN.map((n,j)=>`<label>${n} %${num(`${s}x${k}${j}`,0)}</label>`).join('')}</div></div>`;
+h+=sec('Experts',[0,1,2].map(k=>`<div class="pair">${exp('L',k)}${exp('R',k)}</div>`).join('')+'<div class="pad">Pick an expert to see their battle skills (values are max level, editable). Skills for one event only (Arena, Foundry, Frostfire Mine, State of Power) start unticked, so tick them only for that event. The boxes below each expert are for other bonuses such as affinity. If your Stat Bonuses screen already includes experts, untick the skills and leave the boxes at 0. Skill values come from a community list and may be out of date.</div>');
 $('app').innerHTML=h;
 // tuning
-const TN=[['dw','Defense weight',1],['lw','Lethality weight',1],['cb','Counter bonus %',10],['ls','Lancer hits on Marksman %',20],['IS','Injured share of casualties %',35],['LS','Lost (dead) share %',0],['w_lv','Dmg % per hero level',.05],['w_st','per star',.5],['w_sk','per S skill',.5],['w_wp','per weapon +',.5],['w_ge','per gear enhance pt',.01],['w_gm','per gear mastery Lv',.1],['w_el','Dmg % per expert level',.05],['w_es','per expert skill Lv',.3]];
+const TN=[['dw','Defense weight',1],['lw','Lethality weight',1],['cb','Counter bonus %',10],['ls','Lancer hits on Marksman %',20],['IS','Injured share of casualties %',35],['LS','Lost (dead) share %',0],['w_lv','Dmg % per hero level',.05],['w_st','per star',.5],['w_sk','per S skill',.5],['w_wp','per weapon +',.5],['w_ge','per gear enhance pt',.01],['w_gm','per gear mastery Lv',.1],['w_ga','per legendary +1 (estimate)',.015]];
 $('tune').innerHTML=`<label style="grid-column:1/-1"><input type="checkbox" id="fx" checked style="width:auto"> Include hero and expert effects</label>`+TN.map(t=>`<label>${t[1]}<input type="number" step="any" id="${t[0]}" value="${t[2]}"></label>`).join('');
 $('real').innerHTML=`<label>Real survivors: you<input type="number" id="rl" placeholder="e.g. 57178"></label><label>Real survivors: enemy<input type="number" id="rr" placeholder="e.g. 0"></label>`;
 // events
@@ -111,8 +128,8 @@ document.querySelectorAll('select[id^="Lt"],select[id^="Rt"]').forEach(e=>e.onch
 function side(s){const n=[0,1,2].map(i=>V(s+'p'+i)),sm=n[0]+n[1]+n[2]||1,T=V(s+'T'),m=[1,1,1];let E=fin({...Z0},ZC());
  if($('fx').checked){E=EOf(s,'a');let hb=[0,0,0],eb=0;
   for(let k=0;k<3;k++){const p=s+'h'+k;let x=V(p+'l')*V('w_lv')+V(p+'s')*V('w_st')+V(p+'k')*V('w_sk')+V(p+'w')*V('w_wp');
-   for(let i=0;i<4;i++)x+=V(`${p}e${i}`)*V('w_ge')+V(`${p}m${i}`)*V('w_gm');hb[+$(p+'t').value]+=x}
-  for(let k=0;k<2;k++){const p=s+'x'+k;eb+=V(p+'l')*V('w_el');for(let i=0;i<5;i++)eb+=V(p+'s'+i)*V('w_es')}
+   for(let i=0;i<4;i++)x+=V(`${p}e${i}`)*V('w_ge')+V(`${p}m${i}`)*V('w_gm')+V(`${p}a${i}`)*V('w_ga');hb[+$(p+'t').value]+=x}
+  const ex=[0,0,0,0];for(let k=0;k<3;k++)for(let j=0;j<4;j++)ex[j]+=V(`${s}x${k}${j}`);for(let k=0;k<3;k++)EXD[+$(`${s}x${k}n`).value][2].forEach((z,i)=>{if($(`${s}x${k}c${i}`).checked)z[2].forEach((e,j)=>{const v=V(`${s}x${k}v${i}_${j}`),q='afh'.indexOf(e[0]);if(e[0]=='l')ex[2]+=v;else if(q==0)ex[0]+=v;else if(q==1)ex[1]+=v;else if(q==2)ex[3]+=v;else E[e[0]]+=v})});E.c.forEach(c=>{c.a+=ex[0];c.f+=ex[1];c.l+=ex[2];c.h+=ex[3]});
   for(let i=0;i<3;i++)m[i]=(1+hb[i]/100)*(1+eb/100)}
  return{c:n.map(x=>T*x/sm),s:[0,1,2].map(i=>[0,1,2,3].map(j=>V(`${s}s${i}${j}`))),b:[0,1,2].map(i=>[0,1,2,3].map(j=>V(`${s}b${i}${j}`))),m,E}}
 function hit(P,Q,an,dn,C){const k=[0,0,0],f=dn.findIndex(x=>x>.5);if(f<0)return k;
@@ -441,7 +458,7 @@ const updS=()=>{for(const s of 'LR'){const n=[0,1,2].map(i=>V(`S${s}p${i}`)),sm=
  $('pwr').innerHTML=pwBox(pwr(sideS('L')),pwr(sideS('R')));
  $('apwr').innerHTML=pwBox(pwr(side('L')),pwr(side('R')))};
 document.addEventListener('input',updS);
-document.addEventListener('change',e=>{const d=e.target.dataset;if(d&&d.k!==undefined)rsk(d.p,d.s,+d.k);if(d&&d.lq){const c=$(d.lq.slice(0,-1)+'S'+d.lq.slice(-1));c.querySelectorAll('input[data-b]').forEach(x=>x.value=+(x.dataset.b*e.target.value/5).toFixed(1))}updS()});
+document.addEventListener('change',e=>{const d=e.target.dataset;if(d&&d.k!==undefined)rsk(d.p,d.s,+d.k);if(d&&d.xs)rsx(d.xs[0],+d.xs.slice(1));if(d&&d.lq){const c=$(d.lq.slice(0,-1)+'S'+d.lq.slice(-1));c.querySelectorAll('input[data-b]').forEach(x=>x.value=+(x.dataset.b*e.target.value/5).toFixed(1))}updS()});
 const mod=z=>z.e.length?z.e.map(e=>EF[e[0]].replace('%',e[1]+'%')+(e[2]>=0?' ('+TY[e[2]]+' only)':'')).join(', ')+(z.a?' (estimated)':''):'not modeled (you can set a value in the calculator)';
 function rl(){const q=$('hq').value.toLowerCase(),hs=HR.filter(h=>!q||h.n.toLowerCase().includes(q));let o='';
  [...new Set(hs.map(h=>h.g))].forEach(G=>{o+=`<details class="pad"${q?' open':''}><summary>Generation ${G}</summary>`+hs.filter(h=>h.g==G).map(h=>`<p><b>${h.n}</b>${CL[h.c]?' ('+CL[h.c]+')':''}<br>`+h.k.map(z=>`• <b>${z.n}</b>: ${z.x} <i>[${mod(z)}]</i>`).join('<br>')+'</p>').join('')+'</details>'});
@@ -450,4 +467,66 @@ $('hq').oninput=rl;rl();
 let mode='s';
 function setMode(m){mode=m;$('simple').hidden=m!='s';$('app').hidden=m!='a';$('mS').className=m=='s'?'on':'';$('mA').className=m=='a'?'on':'';out.hidden=true}
 $('mS').onclick=()=>setMode('s');$('mA').onclick=()=>setMode('a');setMode('s');updS();
+const IMPP=`Read my Whiteout Survival screenshots (troops, stat bonuses, heroes) and write plain text in exactly this format. Make one block for me ("You") and one for the enemy ("Enemy"). Leave out anything you can't see. Gear: enhancement is 0-100 and mastery goes up to 20. If a piece shows a red +N (legendary), write it as 'legendary +N'.
+
+You
+Total troops: 144710
+Infantry: 50%, tier T11 FC3
+Lancer: 20%, tier T11 FC3
+Marksman: 30%, tier T11 FC3
+Infantry Attack 544.4, Defense 534.8, Lethality 353.5, Health 448
+Lancer Attack 572.1, Defense 516.8, Lethality 403.3, Health 247.4
+Marksman Attack 567.4, Defense 520.3, Lethality 329.4, Health 266.8
+Jeronimo: level 80, stars 4, S skill 0, weapon 2, piece 1 +100 mastery 12 legendary +20, piece 2 +100 mastery 10, piece 3 +60 mastery 5, piece 4 +70 mastery 1
+Molly: level 80, stars 3, S skill 4, weapon 1, piece 1 +10 mastery 0, piece 2 +0 mastery 0, piece 3 +0 mastery 0, piece 4 +0 mastery 0
+Bahiti: (same style; list up to 3 heroes)
+
+Enemy
+(same lines as above)`;
+function parseImp(txt,def='L'){
+ const mk=()=>({st:{},sh:{},ct:{},ti:{},he:[],hv:{},tot:0}),R={L:mk(),R:mk()};
+ const tyRe=/\b(infantry|inf|lancers?|lan|marksmen|marksman|mark|archers?)\b/i,ty=w=>/^i/i.test(w)?0:/^l/i.test(w)?1:2,K='(attack|atk|defen[cs]e|def|lethality|leth|health|hp)';
+ let side=def,cur=-1,ch=-1;
+ txt.split('\n').forEach(raw=>{const l=raw.replace(/[*_`#|]/g,' ').trim();if(!l)return;
+  const sm=l.match(/^(?:side\s*[:\-]?\s*)?(you|your|me|my|player|attacker|ally|enemy|opponent|defender|foe)\b/i);
+  if(sm){side=/^(enemy|opponent|defender|foe)/i.test(sm[1])?'R':'L';cur=-1;ch=-1}
+  const S=R[side],tm=l.match(tyRe);if(tm)cur=ty(tm[1]);
+  const tier=l.match(/\bT\s?(\d{1,2})(?:\s*[-\/ ]?\s*FC\s?(\d{1,2}))?/i),
+   l2=l.replace(/\bT\s?\d{1,2}(?:\s*[-\/ ]?\s*FC\s?\d{1,2})?/ig,' ').replace(/\bFC\s?\d+/ig,' ');
+  let ps=[...l2.matchAll(new RegExp(K+'\\w*\\s*[:=+]?\\s*\\+?(\\d[\\d,]*\\.?\\d*)','gi'))].map(m=>[m[1],m[2]]);
+  if(!ps.length)ps=[...l2.matchAll(new RegExp('(\\d[\\d,]*\\.?\\d*)\\s*%?\\s*'+K,'gi'))].map(m=>[m[2],m[1]]);
+  if(ps.length&&cur>=0)ps.forEach(([k,v])=>{S.st[cur*4+(/^a/i.test(k)?0:/^d/i.test(k)?1:/^l/i.test(k)?2:3)]=+v.replace(/,/g,'')});
+  else{
+   if(tm){if(tier)S.ti[cur]=+tier[1]<=9?'T'+tier[1]:'T'+tier[1]+' FC'+(tier[2]||0);
+    for(const m of l2.matchAll(/(\d[\d,]*\.?\d*)\s*(%?)/g)){const v=+m[1].replace(/,/g,'');if(m[2]){S.sh[cur]=v;break}if(v>=100){S.ct[cur]=v;break}}}
+   else if(/troop|total/i.test(l2)){const m=l2.match(/(\d[\d,]{2,})/);if(m)S.tot=+m[1].replace(/,/g,'')}}
+  HR.forEach(h=>{if(new RegExp('\\b'+h.n.replace(/[- ]/g,'[- ]')+'\\b','i').test(l)){if(!S.he.includes(h.n))S.he.push(h.n);ch=S.he.indexOf(h.n)}});
+  if(ch>=0&&ch<3&&!ps.length){const H=S.hv[ch]=S.hv[ch]||{g:{}},g=re=>{const m=l.match(re);return m?+(m[1]??m[2]):null};
+   [['l',/\b(?:level|lvl|lv)\.?\s*[:=]?\s*(\d+)/i],['s',/\bstars?\s*[:=]?\s*(\d+)|(\d+)\s*(?:stars?|★)/i],['k',/\bs[\s-]*skills?\s*[:=]?\s*(\d+)/i],['w',/\bweapon\s*\+?\s*[:=]?\s*(\d+)/i]].forEach(([k,re])=>{const v=g(re);if(v!=null)H[k]=v});
+   for(const m of l.matchAll(/piece\s*(\d)\s*[:\-]?([^;\n]*?)(?=,?\s*piece\s*\d|[;\n]|$)/gi)){const t=m[2],n=t.match(/\d+/);if(!n)continue;let e=+n[0],ms=t.match(/mastery\s*(?:lv\.?|level)?\s*[:=]?\s*(\d+)/i),a=t.match(/(?:asc\w*|legendary|red)\s*\+?\s*(\d+)/i);a=a?+a[1]:0;if(e>100){a=a||e-100;e=100}H.g[+m[1]-1]=[e,ms?+ms[1]:0,a]}}
+ });
+ return R}
+function applyImp(R){const out=[],set=(id,v)=>{const e=$(id);if(e)e.value=v};
+ for(const s of 'LR'){const S=R[s];if(!(S.tot||S.he.length||[S.sh,S.ct,S.ti,S.st].some(o=>Object.keys(o).length)))continue;const c=Object.values(S.ct),tot=S.tot||(c.length==3?c.reduce((a,b)=>a+b,0):0);let sh=0,ti=0,st=0;
+  if(tot){set('S'+s+'T',tot);set(s+'T',tot)}
+  for(let i=0;i<3;i++){let p=S.sh[i];if(p==null&&S.ct[i]!=null&&tot)p=+(S.ct[i]/tot*100).toFixed(2);
+   if(p!=null){set(`S${s}p${i}`,p);set(`${s}p${i}`,p);sh++}
+   const x=TL.findIndex(t=>t.n==S.ti[i]);if(x>=0){set(`S${s}t${i}`,x);set(`${s}t${i}`,x);ti++}
+   for(let j=0;j<4;j++)if(S.st[i*4+j]!=null){set(`${s}s${i}${j}`,S.st[i*4+j]);st++}}
+  if(S.he.length)for(const p of ['','a'])for(let k=0;k<3;k++){set(`${p}${s}H${k}`,S.he[k]?hid(S.he[k]):-1);rsk(p,s,k)}
+  let hd=0;for(const k in S.hv){const H=S.hv[k],p=`${s}h${k}`;for(const f of 'lskw')if(H[f]!=null){set(p+f,H[f]);hd++}for(const i in H.g){set(`${p}e${i}`,H.g[i][0]);set(`${p}m${i}`,H.g[i][1]);set(`${p}a${i}`,H.g[i][2]||0);hd++}const x='ILM'.indexOf((HR[hid(S.he[k])]||{}).c);if(x>=0)set(p+'t',x)}
+  out.push(`${s=='L'?'You':'Enemy'}: troops ${tot?nf(tot):'–'}, ratios ${sh}/3, tiers ${ti}/3, stat bonuses ${st}/12 (Advanced), heroes ${Math.min(S.he.length,3)}/3, hero level/gear values ${hd}`)}
+ updS();return out}
+$('impP').value=IMPP;
+$('impCopy').onclick=()=>{$('impP').select();try{navigator.clipboard.writeText(IMPP)}catch(e){document.execCommand('copy')}$('impCopy').textContent='Copied'};
+for(const [id,d] of [['impL','L'],['impR2','R']])$(id+'Go').onclick=()=>{const t=$(id).value.trim();$('impR').innerHTML=t?applyImp(parseImp(t,d)).map(x=>'<div>'+x+'</div>').join('')+'<div>Check the boxes below before simulating.</div>':'Paste some text first.'};
+const SKIP=/^(imp|sv)/,KEY='wosCalcSave1';
+const getSt=()=>{const o={};document.querySelectorAll('input[id],select[id]').forEach(e=>{if(!SKIP.test(e.id))o[e.id]=e.type=='checkbox'?e.checked:e.value});return o};
+function setSt(o){const hs=Object.keys(o).filter(k=>/^a?[LR]H\d$/.test(k)||/^[LR]x\dn$/.test(k));hs.forEach(k=>{$(k).value=o[k];const m=k.match(/^(a?)([LR])H(\d)$/);if(m)rsk(m[1],m[2],+m[3]);else rsx(k[0],+k[2])});
+ for(const k in o){if(hs.includes(k))continue;const e=$(k);if(!e)continue;if(e.type=='checkbox')e.checked=o[k];else e.value=o[k]}updS()}
+const sm=t=>$('svR').textContent=t;
+$('svB').onclick=()=>{try{localStorage.setItem(KEY,JSON.stringify(getSt()));sm('Saved on this device.')}catch(e){sm('Could not save here. Use “Make code” and keep the code.')}};
+$('ldB').onclick=()=>{try{const v=localStorage.getItem(KEY);if(!v)return sm('Nothing saved yet.');setSt(JSON.parse(v));sm('Loaded.')}catch(e){sm('Could not load.')}};
+$('svMk').onclick=()=>{$('svC').value=btoa(unescape(encodeURIComponent(JSON.stringify(getSt()))));$('svC').select();try{navigator.clipboard.writeText($('svC').value)}catch(e){}sm('Code made (copied if allowed).')};
+$('svAp').onclick=()=>{try{setSt(JSON.parse(decodeURIComponent(escape(atob($('svC').value.trim())))));sm('Code applied.')}catch(e){sm('That code is not valid.')}};
 </script></body></html>
